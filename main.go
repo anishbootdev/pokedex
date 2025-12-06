@@ -23,13 +23,17 @@ func main() {
 		}
 
 		commandName := words[0]
+		args := []string{}
+		if len(words) > 0 {
+			args = words[1:]
+		}
 		command, exists := commands[commandName]
 		if !exists {
 			fmt.Println("Unknown command")
 			continue
 		}
 
-		if err := command.callback(cfg); err != nil {
+		if err := command.callback(cfg, args); err != nil {
 			fmt.Printf("Error: %v\n", err)
 		}
 	}

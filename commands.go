@@ -28,11 +28,16 @@ func getCommands() map[string]cliCommand {
 			description: "Show previous 20 location areas",
 			callback:    commandMapb,
 		},
+		"explore": {
+			name:        "explore",
+			description: "Show details about this location area",
+			callback:    commandExplore,
+		},
 	}
 }
 
 // commandHelp displays all available commands
-func commandHelp(cfg *config) error {
+func commandHelp(cfg *config, args []string) error {
 	fmt.Println("Welcome to the Pokedex!")
 	fmt.Println("\nUsage:")
 	fmt.Println()
@@ -45,14 +50,14 @@ func commandHelp(cfg *config) error {
 }
 
 // commandExit exits the application
-func commandExit(cfg *config) error {
+func commandExit(cfg *config, args []string) error {
 	fmt.Println("Closing the Pokedex... Goodbye!")
 	os.Exit(0)
 	return nil
 }
 
 // commandMap fetches and displays the next page of location areas
-func commandMap(cfg *config) error {
+func commandMap(cfg *config, args []string) error {
 	areas, err := fetchLocationAreas(cfg, cfg.nextURL)
 	if err != nil {
 		return err
@@ -68,7 +73,7 @@ func commandMap(cfg *config) error {
 }
 
 // commandMapb fetches and displays the previous page of location areas
-func commandMapb(cfg *config) error {
+func commandMapb(cfg *config, args []string) error {
 	if cfg.previousURL == nil {
 		return fmt.Errorf("you're on the first page")
 	}
@@ -84,5 +89,20 @@ func commandMapb(cfg *config) error {
 
 	cfg.nextURL = areas.Next
 	cfg.previousURL = areas.Previous
+	return nil
+}
+
+func commandExplore(cfg *config, args []string) error {
+	if len(args) == 0 {
+		return fmt.Errorf("need to pass the area name")
+	}
+	area, err := fetchLocationArea(cfg, args[0])
+	if err != nil {
+		return fmt.Errorf("error in calling the api")
+	}
+	fmt.Printf("Exploring %s...\n", args[0])
+	for _, pokemonEncounters := range area.PokemonEncounters {
+		fmt.Println("-" + pokemonEncounters.Pokemon.Name)
+	}
 	return nil
 }
